@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico - Analítica y Minería de Datos</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 1.8em;
+        }
+        .header p {
+            margin: 0;
+            opacity: 0.95;
+            font-size: 1em;
+        }
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section-title {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 12px 20px;
+            margin: 25px -25px 20px -25px;
+            font-weight: 600;
+            font-size: 1.1em;
+            border-left: 4px solid #1565c0;
+        }
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .question:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .question-title {
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .question-title span.required {
+            color: #d32f2f;
+        }
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.1);
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #1565c0;
+        }
+        .option input {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .option label {
+            cursor: pointer;
+            flex: 1;
+        }
+        .submit-btn {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(21, 101, 192, 0.4);
+        }
+        .result-container {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            text-align: center;
+        }
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #1565c0;
+            margin: 20px 0;
+        }
+        .score-label {
+            color: #666;
+            font-size: 1.1em;
+        }
+        .feedback {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .feedback.excellent {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .feedback.good {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .feedback.needs-work {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .code-container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        .code-container h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .response-code {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85em;
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+        .code-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .code-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        .copy-btn {
+            background: #1565c0;
+            color: white;
+        }
+        .copy-btn:hover {
+            background: #0d47a1;
+        }
+        .email-btn {
+            background: #43a047;
+            color: white;
+        }
+        .email-btn:hover {
+            background: #2e7d32;
+        }
+        .retry-btn {
+            background: #757575;
+            color: white;
+        }
+        .retry-btn:hover {
+            background: #616161;
+        }
+        /* Panel Docente */
+        .admin-panel {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .admin-panel.visible {
+            display: block;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #1565c0;
+        }
+        .admin-header h2 {
+            margin: 0;
+            color: #1565c0;
+        }
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            padding: 10px 20px;
+            border: 2px solid #1565c0;
+            background: white;
+            color: #1565c0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .admin-tab.active {
+            background: #1565c0;
+            color: white;
+        }
+        .admin-tab:hover:not(.active) {
+            background: #e3f2fd;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+        }
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .qr-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .qr-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+        .fullscreen-btn {
+            background: #1565c0;
+            color: white;
+        }
+        .fullscreen-btn:hover {
+            background: #0d47a1;
+        }
+        .print-btn {
+            background: #43a047;
+            color: white;
+        }
+        .print-btn:hover {
+            background: #2e7d32;
+        }
+        .download-btn {
+            background: #f57c00;
+            color: white;
+        }
+        .download-btn:hover {
+            background: #ef6c00;
+        }
+        .responses-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        .responses-table th,
+        .responses-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .responses-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+        .responses-table tr:hover {
+            background: #f9f9f9;
+        }
+        .export-btns {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .export-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .csv-btn {
+            background: #43a047;
+            color: white;
+        }
+        .json-btn {
+            background: #1565c0;
+            color: white;
+        }
+        .clear-btn {
+            background: #d32f2f;
+            color: white;
+        }
+        .import-section {
+            margin-top: 20px;
+        }
+        .import-section textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.9em;
+            resize: vertical;
+        }
+        .import-btn {
+            margin-top: 10px;
+            padding: 12px 25px;
+            background: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .answer-key-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .answer-key-table th,
+        .answer-key-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .answer-key-table th {
+            background: #e3f2fd;
+            color: #1565c0;
+            font-weight: 600;
+        }
+        .answer-key-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .correct-answer {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        /* Fullscreen QR */
+        .qr-fullscreen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .qr-fullscreen.active {
+            display: flex;
+        }
+        .qr-fullscreen h2 {
+            margin-bottom: 30px;
+            color: #1565c0;
+        }
+        .qr-fullscreen .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .no-responses {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .header {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 1.4em;
+            }
+            .form-section {
+                padding: 15px;
+            }
+            .section-title {
+                margin: 20px -15px 15px -15px;
+                padding: 10px 15px;
+                font-size: 1em;
+            }
+            .admin-tabs {
+                flex-direction: column;
+            }
+            .admin-tab {
+                text-align: center;
+            }
+        }
+        @media print {
+            .admin-panel, .submit-btn, .code-actions, .retry-btn {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Panel de Administración Docente -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2>📊 Panel Docente</h2>
+            <span id="responseCount">0 respuestas</span>
+        </div>
+        
+        <div class="admin-tabs">
+            <button class="admin-tab active" onclick="showTab('qr')">📱 Código QR</button>
+            <button class="admin-tab" onclick="showTab('responses')">📝 Respuestas</button>
+            <button class="admin-tab" onclick="showTab('import')">📥 Importar</button>
+            <button class="admin-tab" onclick="showTab('key')">✅ Clave</button>
+        </div>
+
+        <!-- Tab QR -->
+        <div class="tab-content active" id="tab-qr">
+            <div class="qr-container">
+                <p>Proyecte este código QR para que los estudiantes accedan al formulario:</p>
+                <div id="qrcode"></div>
+                <div class="qr-actions">
+                    <button class="qr-btn fullscreen-btn" onclick="showQRFullscreen()">🔳 Pantalla Completa</button>
+                    <button class="qr-btn print-btn" onclick="printQR()">🖨️ Imprimir</button>
+                    <button class="qr-btn download-btn" onclick="downloadQR()">⬇️ Descargar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Respuestas -->
+        <div class="tab-content" id="tab-responses">
+            <div class="export-btns">
+                <button class="export-btn csv-btn" onclick="exportCSV()">📊 Exportar CSV</button>
+                <button class="export-btn json-btn" onclick="exportJSON()">📋 Exportar JSON</button>
+                <button class="export-btn clear-btn" onclick="clearResponses()">🗑️ Limpiar</button>
+            </div>
+            <div id="responsesContainer">
+                <p class="no-responses">No hay respuestas registradas aún.</p>
+            </div>
+        </div>
+
+        <!-- Tab Importar -->
+        <div class="tab-content" id="tab-import">
+            <h3>Importar códigos de estudiantes</h3>
+            <p>Pegue los códigos de respuesta de los estudiantes (uno por línea):</p>
+            <div class="import-section">
+                <textarea id="importCodes" placeholder="Pegue los códigos aquí..."></textarea>
+                <button class="import-btn" onclick="importCodes()">📥 Importar Códigos</button>
+            </div>
+        </div>
+
+        <!-- Tab Clave -->
+        <div class="tab-content" id="tab-key">
+            <h3>🔑 Clave de Respuestas</h3>
+            <table class="answer-key-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Pregunta</th>
+                        <th>Respuesta Correcta</th>
+                        <th>Explicación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>Media de {4, 7, 10, 13, 16}</td>
+                        <td class="correct-answer">c) 10</td>
+                        <td>(4+7+10+13+16)/5 = 50/5 = 10</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Mediana de {3, 7, 2, 9, 5}</td>
+                        <td class="correct-answer">b) 5</td>
+                        <td>Ordenado: {2,3,5,7,9} → valor central = 5</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Desviación estándar mide...</td>
+                        <td class="correct-answer">b) Dispersión de los datos</td>
+                        <td>La desviación estándar cuantifica cuánto se alejan los datos de la media</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Probabilidad dado no es 6</td>
+                        <td class="correct-answer">c) 5/6</td>
+                        <td>P(no 6) = 1 - P(6) = 1 - 1/6 = 5/6</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Valores posibles si P(X)={0.3, 0.5, 0.2}</td>
+                        <td class="correct-answer">a) 3 valores</td>
+                        <td>Hay 3 probabilidades → 3 valores posibles de X</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>Multiplicación de matrices A(2×3) · B(3×4)</td>
+                        <td class="correct-answer">b) 2×4</td>
+                        <td>Dimensiones: (2×3)·(3×4) = 2×4 (columnas de A = filas de B)</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>Distancia euclidiana (0,0) a (3,4)</td>
+                        <td class="correct-answer">b) 5</td>
+                        <td>d = √(3² + 4²) = √(9+16) = √25 = 5</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>Valor de f(3) si f(x) = 2x² - 3x + 1</td>
+                        <td class="correct-answer">c) 10</td>
+                        <td>f(3) = 2(9) - 3(3) + 1 = 18 - 9 + 1 = 10</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>Negación de "Todos los datos son válidos"</td>
+                        <td class="correct-answer">b) Al menos un dato no es válido</td>
+                        <td>¬(∀x: válido(x)) ≡ ∃x: ¬válido(x)</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>Si (x>5) AND (x<10), x=7</td>
+                        <td class="correct-answer">a) Verdadero</td>
+                        <td>7>5 es V y 7<10 es V → V AND V = V</td>
+                    </tr>
+                    <tr>
+                        <td>11</td>
+                        <td>Tendencia del gráfico de ventas</td>
+                        <td class="correct-answer">c) Tendencia creciente</td>
+                        <td>La secuencia 100→120→115→140→160 muestra crecimiento general</td>
+                    </tr>
+                    <tr>
+                        <td>12</td>
+                        <td>Variable con mayor variabilidad</td>
+                        <td class="correct-answer">a) A: {10, 50, 30, 70, 40}</td>
+                        <td>A tiene rango 60 (70-10), B tiene rango 4 (22-18), A varía más</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- QR Fullscreen -->
+    <div class="qr-fullscreen" id="qrFullscreen">
+        <button class="close-btn" onclick="closeQRFullscreen()">✕ Cerrar</button>
+        <h2>📱 Escanea para acceder al diagnóstico</h2>
+        <div id="qrcodeLarge"></div>
+        <p style="margin-top: 20px; color: #666;">Analítica y Minería de Datos - USB Cali</p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="container" id="formContainer">
+        <div class="header">
+            <h1>📊 Examen Diagnóstico</h1>
+            <p>Analítica y Minería de Datos - Ingeniería Industrial</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Universidad de San Buenaventura Cali</p>
+        </div>
+
+        <form class="form-section" id="diagnosticForm">
+            <!-- Datos del estudiante -->
+            <div class="question">
+                <div class="question-title">Nombre completo <span class="required">*</span></div>
+                <input type="text" class="input-field" id="nombre" required placeholder="Ingrese su nombre completo">
+            </div>
+
+            <div class="question">
+                <div class="question-title">Correo electrónico <span class="required">*</span></div>
+                <input type="email" class="input-field" id="correo" required placeholder="ejemplo@email.com">
+            </div>
+
+            <div class="question">
+                <div class="question-title">Código estudiantil <span class="required">*</span></div>
+                <input type="text" class="input-field" id="codigo" required placeholder="Ingrese su código">
+            </div>
+
+            <!-- SECCIÓN I: ESTADÍSTICA DESCRIPTIVA -->
+            <div class="section-title">📈 SECCIÓN I: Estadística Descriptiva (3 puntos)</div>
+
+            <div class="question">
+                <div class="question-title">1. ¿Cuál es la media aritmética del conjunto de datos {4, 7, 10, 13, 16}? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p1" id="p1a" value="a" required>
+                        <label for="p1a">a) 8</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p1" id="p1b" value="b">
+                        <label for="p1b">b) 9</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p1" id="p1c" value="c">
+                        <label for="p1c">c) 10</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p1" id="p1d" value="d">
+                        <label for="p1d">d) 11</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">2. ¿Cuál es la mediana del conjunto de datos {3, 7, 2, 9, 5}? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p2" id="p2a" value="a" required>
+                        <label for="p2a">a) 3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p2" id="p2b" value="b">
+                        <label for="p2b">b) 5</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p2" id="p2c" value="c">
+                        <label for="p2c">c) 7</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p2" id="p2d" value="d">
+                        <label for="p2d">d) 5.2</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">3. La desviación estándar de un conjunto de datos mide: <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p3" id="p3a" value="a" required>
+                        <label for="p3a">a) El valor central de los datos</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p3" id="p3b" value="b">
+                        <label for="p3b">b) La dispersión o variabilidad de los datos respecto a la media</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p3" id="p3c" value="c">
+                        <label for="p3c">c) El valor más frecuente</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p3" id="p3d" value="d">
+                        <label for="p3d">d) La diferencia entre el máximo y el mínimo</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN II: PROBABILIDAD BÁSICA -->
+            <div class="section-title">🎲 SECCIÓN II: Probabilidad Básica (2 puntos)</div>
+
+            <div class="question">
+                <div class="question-title">4. Si se lanza un dado justo, ¿cuál es la probabilidad de que NO salga el número 6? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p4" id="p4a" value="a" required>
+                        <label for="p4a">a) 1/6</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p4" id="p4b" value="b">
+                        <label for="p4b">b) 1/2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p4" id="p4c" value="c">
+                        <label for="p4c">c) 5/6</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p4" id="p4d" value="d">
+                        <label for="p4d">d) 2/3</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">5. Una variable aleatoria X tiene la siguiente distribución de probabilidad: P(X) = {0.3, 0.5, 0.2}. ¿Cuántos valores posibles tiene X? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p5" id="p5a" value="a" required>
+                        <label for="p5a">a) 3 valores</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p5" id="p5b" value="b">
+                        <label for="p5b">b) 1 valor</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p5" id="p5c" value="c">
+                        <label for="p5c">c) Infinitos valores</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p5" id="p5d" value="d">
+                        <label for="p5d">d) No se puede determinar</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN III: ÁLGEBRA LINEAL ELEMENTAL -->
+            <div class="section-title">📐 SECCIÓN III: Álgebra Lineal Elemental (2 puntos)</div>
+
+            <div class="question">
+                <div class="question-title">6. Si una matriz A tiene dimensiones 2×3 y una matriz B tiene dimensiones 3×4, ¿cuáles son las dimensiones del producto A·B? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p6" id="p6a" value="a" required>
+                        <label for="p6a">a) 3×3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p6" id="p6b" value="b">
+                        <label for="p6b">b) 2×4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p6" id="p6c" value="c">
+                        <label for="p6c">c) 4×2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p6" id="p6d" value="d">
+                        <label for="p6d">d) No se pueden multiplicar</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">7. ¿Cuál es la distancia euclidiana entre los puntos (0, 0) y (3, 4)? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p7" id="p7a" value="a" required>
+                        <label for="p7a">a) 7</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p7" id="p7b" value="b">
+                        <label for="p7b">b) 5</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p7" id="p7c" value="c">
+                        <label for="p7c">c) 25</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p7" id="p7d" value="d">
+                        <label for="p7d">d) 12</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN IV: LÓGICA Y FUNCIONES -->
+            <div class="section-title">🧠 SECCIÓN IV: Lógica y Funciones (2 puntos)</div>
+
+            <div class="question">
+                <div class="question-title">8. Si f(x) = 2x² - 3x + 1, ¿cuál es el valor de f(3)? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p8" id="p8a" value="a" required>
+                        <label for="p8a">a) 8</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p8" id="p8b" value="b">
+                        <label for="p8b">b) 12</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p8" id="p8c" value="c">
+                        <label for="p8c">c) 10</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p8" id="p8d" value="d">
+                        <label for="p8d">d) 16</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">9. ¿Cuál es la negación lógica de la afirmación "Todos los datos son válidos"? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p9" id="p9a" value="a" required>
+                        <label for="p9a">a) Ningún dato es válido</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p9" id="p9b" value="b">
+                        <label for="p9b">b) Al menos un dato no es válido</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p9" id="p9c" value="c">
+                        <label for="p9c">c) Todos los datos no son válidos</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p9" id="p9d" value="d">
+                        <label for="p9d">d) Algunos datos son válidos</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">10. Si la condición es (x > 5) AND (x < 10), ¿cuál es el resultado cuando x = 7? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p10" id="p10a" value="a" required>
+                        <label for="p10a">a) Verdadero</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p10" id="p10b" value="b">
+                        <label for="p10b">b) Falso</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p10" id="p10c" value="c">
+                        <label for="p10c">c) Indeterminado</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p10" id="p10d" value="d">
+                        <label for="p10d">d) Error de sintaxis</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN V: INTERPRETACIÓN DE DATOS -->
+            <div class="section-title">📊 SECCIÓN V: Interpretación de Datos (1 punto)</div>
+
+            <div class="question">
+                <div class="question-title">11. Un gráfico de líneas muestra las ventas mensuales de una empresa: Enero=100, Febrero=120, Marzo=115, Abril=140, Mayo=160. ¿Qué conclusión es correcta? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p11" id="p11a" value="a" required>
+                        <label for="p11a">a) Las ventas son constantes</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p11" id="p11b" value="b">
+                        <label for="p11b">b) Las ventas siempre aumentan cada mes</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p11" id="p11c" value="c">
+                        <label for="p11c">c) Hay una tendencia general creciente con una pequeña baja en marzo</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p11" id="p11d" value="d">
+                        <label for="p11d">d) Las ventas tienen tendencia decreciente</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-title">12. Dados dos conjuntos de datos: A = {10, 50, 30, 70, 40} y B = {18, 20, 19, 21, 22}, ¿cuál tiene mayor variabilidad? <span class="required">*</span></div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" name="p12" id="p12a" value="a" required>
+                        <label for="p12a">a) El conjunto A, porque sus valores están más dispersos</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p12" id="p12b" value="b">
+                        <label for="p12b">b) El conjunto B, porque tiene más valores</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p12" id="p12c" value="c">
+                        <label for="p12c">c) Ambos tienen la misma variabilidad</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" name="p12" id="p12d" value="d">
+                        <label for="p12d">d) No se puede determinar sin calcular</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">📝 Enviar Respuestas</button>
+        </form>
+    </div>
+
+    <!-- Resultados -->
+    <div class="container">
+        <div class="result-container" id="resultContainer">
+            <h2>✅ Diagnóstico Completado</h2>
+            <div class="score-label">Tu puntuación:</div>
+            <div class="score" id="scoreDisplay">0/10</div>
+            
+            <div class="feedback" id="feedbackBox">
+                <strong>Retroalimentación:</strong>
+                <p id="feedbackText"></p>
+            </div>
+
+            <div class="code-container">
+                <h4>📋 Código de Respuesta</h4>
+                <p style="font-size: 0.9em; color: #666;">Guarda o envía este código a tu profesor:</p>
+                <div class="response-code" id="responseCode"></div>
+                <div class="code-actions">
+                    <button class="code-btn copy-btn" onclick="copyCode()">📋 Copiar Código</button>
+                    <button class="code-btn email-btn" onclick="sendEmail()">✉️ Enviar por Correo</button>
+                    <button class="code-btn retry-btn" onclick="retryForm()">🔄 Realizar de Nuevo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script>
+        // Respuestas correctas
+        const correctAnswers = {
+            p1: 'c',   // Media = 10
+            p2: 'b',   // Mediana = 5
+            p3: 'b',   // Dispersión
+            p4: 'c',   // 5/6
+            p5: 'a',   // 3 valores
+            p6: 'b',   // 2×4
+            p7: 'b',   // 5
+            p8: 'c',   // 10
+            p9: 'b',   // Al menos un dato no es válido
+            p10: 'a',  // Verdadero
+            p11: 'c',  // Tendencia creciente
+            p12: 'a'   // A tiene mayor variabilidad
+        };
+
+        // Puntos por pregunta
+        const pointsPerQuestion = {
+            p1: 1, p2: 1, p3: 1,           // Sección I: 3 pts
+            p4: 1, p5: 1,                   // Sección II: 2 pts
+            p6: 1, p7: 1,                   // Sección III: 2 pts
+            p8: 1, p9: 0.5, p10: 0.5,      // Sección IV: 2 pts
+            p11: 0.5, p12: 0.5             // Sección V: 1 pt
+        };
+
+        // Verificar modo docente
+        const urlParams = new URLSearchParams(window.location.search);
+        const isTeacher = urlParams.get('docente') === 'true';
+
+        // Atajo de teclado para modo docente
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+                e.preventDefault();
+                toggleAdminPanel();
+            }
+        });
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('visible');
+            if (panel.classList.contains('visible')) {
+                generateQR();
+                loadResponses();
+            }
+        }
+
+        // Inicializar si es modo docente
+        if (isTeacher) {
+            document.getElementById('adminPanel').classList.add('visible');
+            window.addEventListener('load', function() {
+                generateQR();
+                loadResponses();
+            });
+        }
+
+        // Generar código QR
+        function generateQR() {
+            const qrContainer = document.getElementById('qrcode');
+            const qrLargeContainer = document.getElementById('qrcodeLarge');
+            
+            // Limpiar contenedores
+            qrContainer.innerHTML = '';
+            qrLargeContainer.innerHTML = '';
+            
+            // URL del formulario (sin parámetro docente)
+            const formURL = window.location.href.split('?')[0];
+            
+            // QR pequeño
+            new QRCode(qrContainer, {
+                text: formURL,
+                width: 200,
+                height: 200,
+                colorDark: "#1565c0",
+                colorLight: "#ffffff"
+            });
+            
+            // QR grande para fullscreen
+            new QRCode(qrLargeContainer, {
+                text: formURL,
+                width: 350,
+                height: 350,
+                colorDark: "#1565c0",
+                colorLight: "#ffffff"
+            });
+        }
+
+        // Tabs del panel admin
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.admin-tab').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // QR Fullscreen
+        function showQRFullscreen() {
+            document.getElementById('qrFullscreen').classList.add('active');
+        }
+
+        function closeQRFullscreen() {
+            document.getElementById('qrFullscreen').classList.remove('active');
+        }
+
+        // Imprimir QR
+        function printQR() {
+            const printContent = `
+                <html>
+                <head>
+                    <title>QR - Diagnóstico Analítica y Minería de Datos</title>
+                    <style>
+                        body { 
+                            display: flex; 
+                            flex-direction: column; 
+                            align-items: center; 
+                            justify-content: center; 
+                            min-height: 100vh; 
+                            font-family: Arial, sans-serif;
+                        }
+                        h2 { color: #1565c0; margin-bottom: 30px; }
+                        p { color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <h2>📊 Diagnóstico - Analítica y Minería de Datos</h2>
+                    <div>${document.getElementById('qrcode').innerHTML}</div>
+                    <p style="margin-top: 30px;">Escanea el código QR para acceder al formulario</p>
+                    <p>Universidad de San Buenaventura Cali</p>
+                </body>
+                </html>
+            `;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Descargar QR
+        function downloadQR() {
+            const canvas = document.querySelector('#qrcode canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = 'QR_Diagnostico_Analitica_Mineria.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            }
+        }
+
+        // Manejar envío del formulario
+        document.getElementById('diagnosticForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const nombre = document.getElementById('nombre').value;
+            const correo = document.getElementById('correo').value;
+            const codigo = document.getElementById('codigo').value;
+            
+            // Calcular puntuación
+            let score = 0;
+            let answers = {};
+            
+            for (let q in correctAnswers) {
+                const answer = formData.get(q);
+                answers[q] = answer;
+                if (answer === correctAnswers[q]) {
+                    score += pointsPerQuestion[q];
+                }
+            }
+            
+            // Redondear a 1 decimal
+            score = Math.round(score * 10) / 10;
+            
+            // Crear objeto de respuesta
+            const responseData = {
+                timestamp: new Date().toISOString(),
+                nombre: nombre,
+                correo: correo,
+                codigo: codigo,
+                respuestas: answers,
+                puntaje: score
+            };
+            
+            // Generar código encriptado
+            const encodedResponse = btoa(unescape(encodeURIComponent(JSON.stringify(responseData))));
+            
+            // Guardar en localStorage
+            saveResponse(responseData);
+            
+            // Mostrar resultados
+            displayResults(score, encodedResponse);
+        });
+
+        function displayResults(score, code) {
+            document.getElementById('formContainer').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+            
+            document.getElementById('scoreDisplay').textContent = score + '/10';
+            document.getElementById('responseCode').textContent = code;
+            
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackText = document.getElementById('feedbackText');
+            
+            if (score >= 8) {
+                feedbackBox.className = 'feedback excellent';
+                feedbackText.textContent = '¡Excelente! Tienes una sólida base en los conceptos previos necesarios para el curso de Analítica y Minería de Datos. Estás listo para comenzar.';
+            } else if (score >= 6) {
+                feedbackBox.className = 'feedback good';
+                feedbackText.textContent = 'Buen nivel. Tienes conocimientos básicos pero se recomienda reforzar algunos temas, especialmente estadística descriptiva y álgebra lineal.';
+            } else {
+                feedbackBox.className = 'feedback needs-work';
+                feedbackText.textContent = 'Se recomienda repasar los conceptos de estadística básica, probabilidad, álgebra lineal y lógica antes de iniciar el curso. Consulta con tu profesor sobre recursos de nivelación.';
+            }
+        }
+
+        // Guardar respuesta en localStorage
+        function saveResponse(data) {
+            let responses = JSON.parse(localStorage.getItem('analiticaDiagResponses') || '[]');
+            responses.push(data);
+            localStorage.setItem('analiticaDiagResponses', JSON.stringify(responses));
+        }
+
+        // Cargar respuestas en el panel
+        function loadResponses() {
+            const responses = JSON.parse(localStorage.getItem('analiticaDiagResponses') || '[]');
+            const container = document.getElementById('responsesContainer');
+            const countSpan = document.getElementById('responseCount');
+            
+            countSpan.textContent = responses.length + ' respuestas';
+            
+            if (responses.length === 0) {
+                container.innerHTML = '<p class="no-responses">No hay respuestas registradas aún.</p>';
+                return;
+            }
+            
+            let html = `
+                <table class="responses-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Nombre</th>
+                            <th>Código</th>
+                            <th>Puntaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            responses.forEach(r => {
+                const date = new Date(r.timestamp).toLocaleString('es-CO');
+                html += `
+                    <tr>
+                        <td>${date}</td>
+                        <td>${r.nombre}</td>
+                        <td>${r.codigo}</td>
+                        <td><strong>${r.puntaje}/10</strong></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // Exportar CSV
+        function exportCSV() {
+            const responses = JSON.parse(localStorage.getItem('analiticaDiagResponses') || '[]');
+            if (responses.length === 0) {
+                alert('No hay respuestas para exportar');
+                return;
+            }
+            
+            let csv = 'Fecha,Nombre,Correo,Codigo,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12,Puntaje\n';
+            
+            responses.forEach(r => {
+                const date = new Date(r.timestamp).toLocaleString('es-CO');
+                csv += `"${date}","${r.nombre}","${r.correo}","${r.codigo}",`;
+                csv += `${r.respuestas.p1},${r.respuestas.p2},${r.respuestas.p3},`;
+                csv += `${r.respuestas.p4},${r.respuestas.p5},${r.respuestas.p6},`;
+                csv += `${r.respuestas.p7},${r.respuestas.p8},${r.respuestas.p9},`;
+                csv += `${r.respuestas.p10},${r.respuestas.p11},${r.respuestas.p12},`;
+                csv += `${r.puntaje}\n`;
+            });
+            
+            downloadFile(csv, 'diagnostico_analitica_mineria.csv', 'text/csv');
+        }
+
+        // Exportar JSON
+        function exportJSON() {
+            const responses = JSON.parse(localStorage.getItem('analiticaDiagResponses') || '[]');
+            if (responses.length === 0) {
+                alert('No hay respuestas para exportar');
+                return;
+            }
+            
+            downloadFile(JSON.stringify(responses, null, 2), 'diagnostico_analitica_mineria.json', 'application/json');
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type: type });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Limpiar respuestas
+        function clearResponses() {
+            if (confirm('¿Está seguro de eliminar todas las respuestas? Esta acción no se puede deshacer.')) {
+                localStorage.removeItem('analiticaDiagResponses');
+                loadResponses();
+            }
+        }
+
+        // Importar códigos
+        function importCodes() {
+            const codesText = document.getElementById('importCodes').value.trim();
+            if (!codesText) {
+                alert('Por favor, pegue los códigos a importar');
+                return;
+            }
+            
+            const codes = codesText.split('\n').filter(c => c.trim());
+            let imported = 0;
+            let errors = 0;
+            
+            codes.forEach(code => {
+                try {
+                    const decoded = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+                    saveResponse(decoded);
+                    imported++;
+                } catch (e) {
+                    errors++;
+                }
+            });
+            
+            alert(`Importación completada:\n✅ ${imported} códigos importados\n❌ ${errors} códigos con error`);
+            loadResponses();
+            document.getElementById('importCodes').value = '';
+        }
+
+        // Copiar código
+        function copyCode() {
+            const code = document.getElementById('responseCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✅ Código copiado al portapapeles');
+            });
+        }
+
+        // Enviar por correo
+        function sendEmail() {
+            const code = document.getElementById('responseCode').textContent;
+            const subject = encodeURIComponent('Diagnóstico Analítica y Minería de Datos - Código de Respuesta');
+            const body = encodeURIComponent(`Adjunto mi código de respuesta del examen diagnóstico de Analítica y Minería de Datos:\n\n${code}\n\nSaludos.`);
+            window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        }
+
+        // Reintentar
+        function retryForm() {
+            if (confirm('¿Desea realizar el diagnóstico nuevamente?')) {
+                document.getElementById('diagnosticForm').reset();
+                document.getElementById('formContainer').style.display = 'block';
+                document.getElementById('resultContainer').style.display = 'none';
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Tecla Escape para cerrar fullscreen
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeQRFullscreen();
+            }
+        });
+    </script>
+</body>
+</html>
